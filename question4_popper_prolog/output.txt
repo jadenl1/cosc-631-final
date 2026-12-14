@@ -1,0 +1,21 @@
+=== Question 4: Popper Prolog ILP Learning & Evaluation ===
+
+--- d. Learned Classification Rules ---
+sphenic(N) :- distinct_primes(N, V1), eq_three(V1), total_exponents(N, V2), eq_three(V2).
+semiprime(N) :- total_exponents(N, V1), eq_two(V1).
+prime_power(N) :- distinct_primes(N, V1), eq_one(V1).
+
+--- e. Testing Learned Rules on Unseen Integers ---
+  N  | Expected                 | Predicted                | Match
+-----+--------------------------+--------------------------+------
+   2 | [prime_power]             | [prime_power]            | pass
+   9 | [semiprime,prime_power]   | [semiprime,prime_power]  | pass
+  18 | []                        | []                       | pass
+  21 | [semiprime]               | [semiprime]              | pass
+  25 | [semiprime,prime_power]   | [semiprime,prime_power]  | pass
+  64 | [prime_power]             | [prime_power]            | pass
+ 110 | [sphenic]                 | [sphenic]                | pass
+ 130 | [sphenic]                 | [sphenic]                | pass
+ 169 | [semiprime,prime_power]   | [semiprime,prime_power]  | pass
+
+Unseen Test Accuracy: 9 / 9 passed.

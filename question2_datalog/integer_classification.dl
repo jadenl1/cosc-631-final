@@ -1,0 +1,126 @@
+// =============================================================================
+// COSC 631 Final Project - Question 2: Integer Classification Using Datalog
+// =============================================================================
+// Compatible with Souffle Datalog (souffle -D - integer_classification.dl)
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// a. Extensional Database (EDB) Relations: Integers and Prime Factorisations
+// -----------------------------------------------------------------------------
+.decl num(n: number)
+.decl prime_factor(n: number, p: number, e: number)
+
+// 15 Common Test Integers (> 1)
+num(7).   prime_factor(7, 7, 1).
+num(12).  prime_factor(12, 2, 2).  prime_factor(12, 3, 1).
+num(15).  prime_factor(15, 3, 1).  prime_factor(15, 5, 1).
+num(16).  prime_factor(16, 2, 4).
+num(27).  prime_factor(27, 3, 3).
+num(30).  prime_factor(30, 2, 1).  prime_factor(30, 3, 1).  prime_factor(30, 5, 1).
+num(36).  prime_factor(36, 2, 2).  prime_factor(36, 3, 2).
+num(42).  prime_factor(42, 2, 1).  prime_factor(42, 3, 1).  prime_factor(42, 7, 1).
+num(49).  prime_factor(49, 7, 2).
+num(60).  prime_factor(60, 2, 2).  prime_factor(60, 3, 1).  prime_factor(60, 5, 1).
+num(66).  prime_factor(66, 2, 1).  prime_factor(66, 3, 1).  prime_factor(66, 11, 1).
+num(70).  prime_factor(70, 2, 1).  prime_factor(70, 5, 1).  prime_factor(70, 7, 1).
+num(77).  prime_factor(77, 7, 1).  prime_factor(77, 11, 1).
+num(105). prime_factor(105, 3, 1). prime_factor(105, 5, 1). prime_factor(105, 7, 1).
+num(121). prime_factor(121, 11, 2).
+
+// -----------------------------------------------------------------------------
+// Helper Intensional Database (IDB) Relations
+// -----------------------------------------------------------------------------
+.decl has_exponent_gt1(n: number)
+.decl has_two_distinct_primes(n: number)
+.decl has_three_distinct_primes(n: number)
+.decl has_four_distinct_primes(n: number)
+
+has_exponent_gt1(n) :-
+    prime_factor(n, _, e),
+    e > 1.
+
+has_two_distinct_primes(n) :-
+    prime_factor(n, p1, _),
+    prime_factor(n, p2, _),
+    p1 < p2.
+
+has_three_distinct_primes(n) :-
+    prime_factor(n, p1, _),
+    prime_factor(n, p2, _),
+    prime_factor(n, p3, _),
+    p1 < p2,
+    p2 < p3.
+
+has_four_distinct_primes(n) :-
+    prime_factor(n, p1, _),
+    prime_factor(n, p2, _),
+    prime_factor(n, p3, _),
+    prime_factor(n, p4, _),
+    p1 < p2,
+    p2 < p3,
+    p3 < p4.
+
+// -----------------------------------------------------------------------------
+// b. Classification Rules (Intensional Database / IDB)
+// -----------------------------------------------------------------------------
+.decl is_prime(n: number)
+.decl is_prime_power(n: number)
+.decl is_semiprime(n: number)
+.decl is_sphenic(n: number)
+.decl is_square_free(n: number)
+
+// Square-free: no prime factor has exponent > 1
+is_square_free(n) :-
+    num(n),
+    !has_exponent_gt1(n).
+
+// Prime power: exactly one distinct prime factor with exponent >= 1
+is_prime_power(n) :-
+    num(n),
+    prime_factor(n, _, e),
+    e >= 1,
+    !has_two_distinct_primes(n).
+
+// Prime: prime power with exponent 1
+is_prime(n) :-
+    is_prime_power(n),
+    prime_factor(n, _, 1).
+
+// Semiprime: either p^2 (prime power with exponent 2) or p * q (two distinct primes, square-free)
+is_semiprime(n) :-
+    is_prime_power(n),
+    prime_factor(n, _, 2).
+
+is_semiprime(n) :-
+    prime_factor(n, p1, 1),
+    prime_factor(n, p2, 1),
+    p1 < p2,
+    !has_three_distinct_primes(n),
+    !has_exponent_gt1(n).
+
+// Sphenic: three distinct primes, all with exponent 1, and no fourth prime
+is_sphenic(n) :-
+    prime_factor(n, p1, 1),
+    prime_factor(n, p2, 1),
+    prime_factor(n, p3, 1),
+    p1 < p2,
+    p2 < p3,
+    !has_four_distinct_primes(n),
+    is_square_free(n).
+
+// -----------------------------------------------------------------------------
+// c. Output Queries (Retrieve all integers belonging to each classification)
+// -----------------------------------------------------------------------------
+.decl classification(n: number, category: symbol)
+classification(n, "prime")       :- is_prime(n).
+classification(n, "prime_power") :- is_prime_power(n).
+classification(n, "semiprime")   :- is_semiprime(n).
+classification(n, "sphenic")     :- is_sphenic(n).
+classification(n, "square_free") :- is_square_free(n).
+
+.output is_prime
+.output is_prime_power
+.output is_semiprime
+.output is_sphenic
+.output is_square_free
+.output classification

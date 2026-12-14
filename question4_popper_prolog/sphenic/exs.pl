@@ -1,0 +1,17 @@
+% Positive and Negative Examples for sphenic(N)
+pos(sphenic(30)).
+pos(sphenic(42)).
+pos(sphenic(66)).
+pos(sphenic(70)).
+pos(sphenic(105)).
+
+neg(sphenic(7)).
+neg(sphenic(12)).
+neg(sphenic(15)).
+neg(sphenic(16)).
+neg(sphenic(27)).
+neg(sphenic(36)).
+neg(sphenic(49)).
+neg(sphenic(60)).
+neg(sphenic(77)).
+neg(sphenic(121)).
